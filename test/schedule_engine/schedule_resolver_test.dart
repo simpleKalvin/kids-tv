@@ -16,13 +16,13 @@ void main() {
       const config = ScheduleConfig(
         ruleSets: {DateType.weekday: weekdayRule},
       );
-      final resolver = ScheduleResolver(config);
+      const resolver = ScheduleResolver(config);
       expect(resolver.resolve(DateType.weekday), weekdayRule);
     });
 
     test('未配置的类型返回该类型的空默认规则集', () {
       const config = ScheduleConfig(); // 空
-      final resolver = ScheduleResolver(config);
+      const resolver = ScheduleResolver(config);
       final result = resolver.resolve(DateType.summerHoliday);
       expect(result.dateType, DateType.summerHoliday);
       expect(result.dailyShowPlan, isEmpty);
@@ -32,7 +32,7 @@ void main() {
 
     test('每个 DateType 都能取到默认值（不抛异常）', () {
       const config = ScheduleConfig();
-      final resolver = ScheduleResolver(config);
+      const resolver = ScheduleResolver(config);
       for (final type in DateType.values) {
         final r = resolver.resolve(type);
         expect(r.dateType, type);
