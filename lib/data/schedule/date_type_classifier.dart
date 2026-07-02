@@ -14,8 +14,8 @@ abstract class DateTypeClassifier {
 ///
 /// 优先级（高→低）：
 /// 1. customRange（家长自定义范围）
-/// 2. publicHoliday（法定节假日具体日期）
-/// 3. summerHoliday / winterHoliday（annualRange 月日范围）
+/// 2. publicHoliday（法定节假日具体日期——聚合所有同类型模板的日期）
+/// 3. summerHoliday / winterHoliday（annualRange 月日范围——遍历所有同类型模板，首个命中胜出）
 /// 4. weekend（周六/周日）
 /// 5. weekday（默认）
 class DefaultDateTypeClassifier implements DateTypeClassifier {
@@ -41,29 +41,27 @@ class DefaultDateTypeClassifier implements DateTypeClassifier {
       }
     }
 
-    // 按类型索引模板，避免多次遍历
-    final byType = <DateType, HolidayTemplate>{};
+    // 2. publicHoliday（fixedDates：聚合所有同类型模板的具体 yyyy-MM-dd）
+    //    种子含 7 个 publicHoliday 模板（元旦/春节/清明/.../国庆），
+    //    必须聚合而非取最后一个，否则 6/7 法定假日会漏判。
+    final ymd = _ymd(date);
     for (final t in holidayTemplates.templates) {
-      byType[t.type] = t; // 同类型后写覆盖
-    }
-
-    // 2. publicHoliday（fixedDates：具体 yyyy-MM-dd）
-    final public = byType[DateType.publicHoliday];
-    if (public != null && public.kind == RecurrenceKind.fixedDates) {
-      final ymd = _ymd(date);
-      if (public.dates.contains(ymd)) {
+      if (t.type == DateType.publicHoliday &&
+          t.kind == RecurrenceKind.fixedDates &&
+          t.dates.contains(ymd)) {
         return DateType.publicHoliday;
       }
     }
 
     // 3. annualRange（寒暑假：MM-DD 范围，每年重复）
+    //    遍历所有同类型模板，首个命中即返回（支持同类型多段范围）。
     for (final type in const [DateType.summerHoliday, DateType.winterHoliday]) {
-      final t = byType[type];
-      if (t != null &&
-          t.kind == RecurrenceKind.annualRange &&
-          t.start != null &&
-          t.end != null) {
-        if (_isInAnnualRange(date, t.start!, t.end!)) {
+      for (final t in holidayTemplates.templates) {
+        if (t.type == type &&
+            t.kind == RecurrenceKind.annualRange &&
+            t.start != null &&
+            t.end != null &&
+            _isInAnnualRange(date, t.start!, t.end!)) {
           return type;
         }
       }
