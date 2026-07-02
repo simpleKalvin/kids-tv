@@ -96,6 +96,26 @@ void main() {
       expect(c.classify(DateTime(2026, 9, 1)), DateType.weekday);
     });
 
+    test('跨年范围（如 12-20~01-05）首尾与中间均命中，年中不命中', () {
+      final c = buildClassifier(
+        templates: const [
+          HolidayTemplate(
+            type: DateType.winterHoliday,
+            name: '跨年寒假',
+            kind: RecurrenceKind.annualRange,
+            start: '12-20',
+            end: '01-05',
+          ),
+        ],
+      );
+      // 注意：buildClassifier 已含一个 winterHoliday 模板（01-20~02-28），
+      // 后加的同类型模板会覆盖它（byType 后写覆盖，见实现），所以这里测的是 12-20~01-05。
+      expect(c.classify(DateTime(2025, 12, 20)), DateType.winterHoliday); // start 边界
+      expect(c.classify(DateTime(2025, 12, 25)), DateType.winterHoliday); // 跨年中
+      expect(c.classify(DateTime(2026, 1, 5)), DateType.winterHoliday); // end 边界
+      expect(c.classify(DateTime(2026, 6, 15)), DateType.weekday); // 范围外
+    });
+
     test('无任何模板时周六仍判为 weekend', () {
       final c = const DefaultDateTypeClassifier(
         customRanges: [],
