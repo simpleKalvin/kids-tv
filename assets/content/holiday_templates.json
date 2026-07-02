@@ -1,0 +1,13 @@
+{
+  "templates": [
+    { "type": "summerHoliday", "name": "暑假", "kind": "annualRange", "start": "07-01", "end": "08-31" },
+    { "type": "winterHoliday", "name": "寒假", "kind": "annualRange", "start": "01-20", "end": "02-28" },
+    { "type": "publicHoliday", "name": "元旦", "kind": "fixedDates", "dates": ["2026-01-01"] },
+    { "type": "publicHoliday", "name": "春节", "kind": "fixedDates", "dates": ["2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-21", "2026-02-22", "2026-02-23"] },
+    { "type": "publicHoliday", "name": "清明节", "kind": "fixedDates", "dates": ["2026-04-05", "2026-04-06", "2026-04-07"] },
+    { "type": "publicHoliday", "name": "劳动节", "kind": "fixedDates", "dates": ["2026-05-01", "2026-05-02", "2026-05-03"] },
+    { "type": "publicHoliday", "name": "端午节", "kind": "fixedDates", "dates": ["2026-06-19", "2026-06-20", "2026-06-21"] },
+    { "type": "publicHoliday", "name": "中秋节", "kind": "fixedDates", "dates": ["2026-09-25", "2026-09-26", "2026-09-27"] },
+    { "type": "publicHoliday", "name": "国庆节", "kind": "fixedDates", "dates": ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05", "2026-10-06", "2026-10-07"] }
+  ]
+}
