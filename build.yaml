@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # 嵌套 freezed/json 模型需要递归调用 toJson，
+          # 否则 List<ShowPlan> / Map<AdBreakType, AdBreakRule> 等字段
+          # 只会原样输出对象而非 Map<String,dynamic>，导致 fromJson 往返失败。
+          explicit_to_json: true
