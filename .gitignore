@@ -7,6 +7,33 @@
 .pub/
 build/
 .fvm/
+coverage/
+.last_build_id
+
+# macOS / iOS
+.DS_Store
+**/Flutter/ephemeral
+**/Flutter/Flutter.podspec
+**/Pods/
+.build/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+Flutter/Flutter.framework
+Flutter/Flutter.podspec
+
+# Android
+**/android/**/gradle-wrapper.jar
+.gradle/
+**/android/captures/
+**/android/gradlew
+**/android/gradlew.bat
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java
+**/android/key.properties
+*.jks
+
+# Web (本项目不支持 web)
+**/web/
 
 # IDE
 .idea/
@@ -15,11 +42,11 @@ build/
 *.ipr
 *.iws
 
-# macOS
-.DS_Store
-
 # Generated
 *.freezed.dart
 *.g.dart
 !lib/**/*.freezed.dart
 !lib/**/*.g.dart
+
+# SDD scratch
+.superpowers/

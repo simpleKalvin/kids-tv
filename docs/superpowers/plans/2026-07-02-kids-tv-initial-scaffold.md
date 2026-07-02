@@ -158,8 +158,8 @@ dependencies:
   media_kit_libs_video: 1.0.7
 
   # 数据模型
-  freezed_annotation: 3.0.0
-  json_annotation: 4.9.0
+  freezed_annotation: 3.1.0   # freezed 3.2.5 pins this exactly
+  json_annotation: 4.12.0      # json_serializable 6.14.0 needs >=4.12.0 <4.13.0
 
   # 工具
   collection: 1.19.1

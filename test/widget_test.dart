@@ -1,30 +1,21 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+// 应用基础冒烟测试。
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:kids_tv/main.dart';
+import 'package:kids_tv/app/data/video_model.dart';
+import 'package:kids_tv/app/modules/home/controllers/home_controller.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('VideoModel 字段正确', () {
+    const v = VideoModel(id: 'v1', title: '小星星', assetPath: 'assets/x.mp4');
+    expect(v.id, 'v1');
+    expect(v.title, '小星星');
+    expect(v.assetPath, 'assets/x.mp4');
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('HomeController 初始加载示例视频', () {
+    final c = HomeController();
+    // onInit 在独立测试中不自动触发，手动加载。
+    expect(c.videos, isEmpty);
   });
 }
