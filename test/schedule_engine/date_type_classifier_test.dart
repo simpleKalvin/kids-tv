@@ -114,7 +114,8 @@ void main() {
         ],
       );
       // 注意：buildClassifier 已含一个 winterHoliday 模板（01-20~02-28），
-      // 后加的同类型模板会覆盖它（byType 后写覆盖，见实现），所以这里测的是 12-20~01-05。
+      // 这里追加一个跨年 winterHoliday（12-20~01-05）。实现遍历所有同类型模板首个命中胜出，
+      // 这 4 个测试日期都落在 01-20~02-28 范围外，故只命中跨年模板。
       expect(c.classify(DateTime(2025, 12, 20)), DateType.winterHoliday); // start 边界
       expect(c.classify(DateTime(2025, 12, 25)), DateType.winterHoliday); // 跨年中
       expect(c.classify(DateTime(2026, 1, 5)), DateType.winterHoliday); // end 边界
