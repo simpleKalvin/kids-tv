@@ -1,0 +1,107 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kids_tv/data/models/date_range.dart';
+import 'package:kids_tv/data/models/date_type.dart';
+import 'package:kids_tv/data/models/holiday_templates.dart';
+import 'package:kids_tv/data/schedule/date_type_classifier.dart';
+
+void main() {
+  /// 构造默认分类器（暑假 07-01~08-31，寒假 01-20~02-28，法定假日含 2026-01-01）。
+  DefaultDateTypeClassifier buildClassifier({
+    List<DateRange> customRanges = const [],
+    List<HolidayTemplate> templates = const [],
+  }) {
+    final defaultTemplates = [
+      const HolidayTemplate(
+        type: DateType.summerHoliday,
+        name: '暑假',
+        kind: RecurrenceKind.annualRange,
+        start: '07-01',
+        end: '08-31',
+      ),
+      const HolidayTemplate(
+        type: DateType.winterHoliday,
+        name: '寒假',
+        kind: RecurrenceKind.annualRange,
+        start: '01-20',
+        end: '02-28',
+      ),
+      const HolidayTemplate(
+        type: DateType.publicHoliday,
+        name: '法定节假日',
+        kind: RecurrenceKind.fixedDates,
+        dates: ['2026-01-01', '2026-05-01', '2026-10-01'],
+      ),
+    ];
+    return DefaultDateTypeClassifier(
+      customRanges: customRanges,
+      holidayTemplates: HolidayTemplates(templates: [...defaultTemplates, ...templates]),
+    );
+  }
+
+  group('DefaultDateTypeClassifier', () {
+    test('暑假范围外的周三判定为 weekday', () {
+      final c = buildClassifier();
+      // 2026-05-13 周三，不在任何假期范围
+      expect(c.classify(DateTime(2026, 5, 13)), DateType.weekday);
+    });
+
+    test('周六判定为 weekend', () {
+      final c = buildClassifier();
+      // 2026-09-19 周六，不在任何假期范围
+      expect(c.classify(DateTime(2026, 9, 19)), DateType.weekend);
+    });
+
+    test('暑假范围内的周三判定为 summerHoliday（优先级高于 weekday）', () {
+      final c = buildClassifier();
+      // 2026-07-15 周三，在 07-01~08-31 内
+      expect(c.classify(DateTime(2026, 7, 15)), DateType.summerHoliday);
+    });
+
+    test('暑假结束次周一判定为 weekday', () {
+      final c = buildClassifier();
+      // 2026-09-07 周一，暑假已结束
+      expect(c.classify(DateTime(2026, 9, 7)), DateType.weekday);
+    });
+
+    test('寒假范围内判定为 winterHoliday', () {
+      final c = buildClassifier();
+      // 2026-02-10 在 01-20~02-28 内
+      expect(c.classify(DateTime(2026, 2, 10)), DateType.winterHoliday);
+    });
+
+    test('法定节假日具体日期判定为 publicHoliday（优先级高于寒暑假）', () {
+      final c = buildClassifier();
+      // 2026-01-01 元旦
+      expect(c.classify(DateTime(2026, 1, 1)), DateType.publicHoliday);
+    });
+
+    test('自定义范围优先级最高（覆盖法定假日）', () {
+      final c = buildClassifier(
+        customRanges: [
+          DateRange(start: DateTime(2026, 1, 1), end: DateTime(2026, 1, 3)),
+        ],
+      );
+      // 2026-01-01 既是法定假日又在自定义范围 → customRange 胜出
+      expect(c.classify(DateTime(2026, 1, 1)), DateType.customRange);
+    });
+
+    test('暑假跨年边界：次年同月日仍命中（annualRange 每年重复）', () {
+      final c = buildClassifier();
+      expect(c.classify(DateTime(2027, 7, 20)), DateType.summerHoliday);
+    });
+
+    test('暑假结束当天仍命中（含首尾）', () {
+      final c = buildClassifier();
+      expect(c.classify(DateTime(2026, 8, 31)), DateType.summerHoliday);
+      expect(c.classify(DateTime(2026, 9, 1)), DateType.weekday);
+    });
+
+    test('无任何模板时周六仍判为 weekend', () {
+      final c = const DefaultDateTypeClassifier(
+        customRanges: [],
+        holidayTemplates: HolidayTemplates(templates: []),
+      );
+      expect(c.classify(DateTime(2026, 7, 18)), DateType.weekend);
+    });
+  });
+}
