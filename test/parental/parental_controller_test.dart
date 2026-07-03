@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:kids_tv/data/ad/get_storage_ad_repository.dart';
+import 'package:kids_tv/data/models/ad_break_type.dart';
 import 'package:kids_tv/data/models/ad_creative.dart';
 import 'package:kids_tv/data/models/ad_collection.dart';
 import 'package:kids_tv/data/models/date_type.dart';
@@ -76,6 +77,18 @@ void main() {
       const rule = ScheduleRuleSet(dateType: DateType.weekday, dailyLimitMinutes: 45);
       await controller.saveRuleSet(DateType.weekday, rule);
       expect(controller.getRuleSet(DateType.weekday).dailyLimitMinutes, 45);
+    });
+
+    test('removeCollection 被 ruleSet 引用时阻断', () async {
+      await controller.unlock('0000');
+      await controller.saveCollection(const AdCollection(id: 'col1', name: 'C'));
+      const rule = ScheduleRuleSet(
+        dateType: DateType.weekday,
+        adRules: {AdBreakType.preroll: AdBreakRule(type: AdBreakType.preroll, enabled: true, collectionId: 'col1')},
+      );
+      await controller.saveRuleSet(DateType.weekday, rule);
+      expect(await controller.removeCollection('col1'), false); // 被引用阻断
+      expect(controller.collections.any((c) => c.id == 'col1'), true); // 未删除
     });
   });
 
