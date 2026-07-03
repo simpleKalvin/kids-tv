@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:get/get.dart';
 
 import '../../data/models/ad_collection.dart';
+import '../../shared/widgets/empty_state.dart';
 import 'parental_controller.dart';
 import 'widgets/delete_confirm_dialog.dart';
 
@@ -19,7 +21,13 @@ class AdCollectionsView extends StatelessWidget {
         child: const Icon(Icons.add),
       ),
       body: Obx(() => controller.collections.isEmpty
-          ? const Center(child: Text('暂无集合，点 + 添加'))
+          ? EmptyState(
+              icon: Icons.create_new_folder_outlined,
+              title: '暂无集合',
+              subtitle: '点右下角 + 添加广告集合',
+              actionLabel: '添加',
+              onAction: () => _showEditor(context, controller),
+            )
           : ListView.builder(
               itemCount: controller.collections.length,
               itemBuilder: (_, i) {
@@ -33,7 +41,10 @@ class AdCollectionsView extends StatelessWidget {
                     onPressed: () => _confirmDelete(context, controller, c),
                   ),
                   onTap: () => _showEditor(context, controller, existing: c),
-                );
+                )
+                    .animate()
+                    .fadeIn(duration: 200.ms)
+                    .slideY(begin: 0.1);
               },
             )),
     );

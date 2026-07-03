@@ -68,9 +68,8 @@ class PlaybackController extends GetxController {
 
   /// 验收用：自动组装今日规则集 + 集列表并启动。
   Future<void> _bootstrapToday() async {
-    final contentRepo = Get.find<ContentRepository>();
     final scheduleRepo = Get.find<ScheduleRepository>();
-    // 简化：用今日 DateType 规则（若无则空规则集）+ babybus 前 2 集
+    // 用今日 DateType 规则（若无则空规则集）。
     final config = scheduleRepo.getConfig();
     final classifier = DefaultDateTypeClassifier(
       customRanges: config.customRanges,
@@ -78,13 +77,33 @@ class PlaybackController extends GetxController {
     );
     final type = classifier.classify(DateTime.now());
     final rule = config.ruleSets[type] ?? ScheduleRuleSet(dateType: type);
-    final episodes = await contentRepo.collectForPlan(
-      showId: 'show_babybus',
-      episodeCount: 2,
-    );
+    final episodes = await collectEpisodesForRule(rule);
     if (episodes.isNotEmpty) {
       await startDay(rule, episodes);
     }
+  }
+
+  /// 按 rule.dailyShowPlan 组装今日集列表；空计划回退到默认（show_babybus × 2）。
+  ///
+  /// 抽成独立方法以脱离 Get.find 便于单测：传入 rule 即可收集集列表。
+  Future<List<Episode>> collectEpisodesForRule(ScheduleRuleSet rule) async {
+    final contentRepo = Get.find<ContentRepository>();
+    if (rule.dailyShowPlan.isEmpty) {
+      return contentRepo.collectForPlan(
+        showId: 'show_babybus',
+        episodeCount: 2,
+      );
+    }
+    final episodes = <Episode>[];
+    for (final plan in rule.dailyShowPlan) {
+      final eps = await contentRepo.collectForPlan(
+        showId: plan.showId,
+        episodeCount: plan.episodeCount,
+        episodeIds: plan.episodeIds,
+      );
+      episodes.addAll(eps);
+    }
+    return episodes;
   }
 
   /// 启动今日播放。

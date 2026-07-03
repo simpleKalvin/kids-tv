@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/content/content_repository.dart';
 import '../../../data/models/ad_break_type.dart';
 import '../../../data/models/date_type.dart';
 import '../../../data/models/schedule_rule_set.dart';
+import '../../../data/models/show.dart';
+import '../../../data/models/show_plan.dart';
 import '../parental_controller.dart';
+import 'show_plan_card.dart';
 
-/// 规则集编辑器。编辑某 DateType 的 dailyLimitMinutes + adRules。
-///
-/// 本期简化（见 task-8-brief Step 1 说明）：dailyShowPlan 编辑暂不做，
-/// 仅交付 dailyLimitMinutes + 4 个 AdBreakRule 卡片。完整节目计划编辑作为
-/// polish 迭代（YAGNI）。
+/// 规则集编辑器。编辑某 DateType 的 dailyShowPlan + dailyLimitMinutes + adRules。
 class RuleSetEditor extends StatefulWidget {
   const RuleSetEditor({super.key, required this.dateType});
 
@@ -23,12 +23,49 @@ class RuleSetEditor extends StatefulWidget {
 class _RuleSetEditorState extends State<RuleSetEditor> {
   late ScheduleRuleSet _rule;
   late ParentalController _controller;
+  late ContentRepository _contentRepo;
+  List<Show> _loadedShows = const [];
 
   @override
   void initState() {
     super.initState();
     _controller = Get.find<ParentalController>();
+    _contentRepo = Get.find<ContentRepository>();
     _rule = _controller.getRuleSet(widget.dateType);
+    _loadShows();
+  }
+
+  Future<void> _loadShows() async {
+    final shows = await _contentRepo.loadShows();
+    if (mounted) setState(() => _loadedShows = shows);
+  }
+
+  Future<void> _addShowPlan() async {
+    // 从 ContentRepository 取节目列表
+    final shows = await _contentRepo.loadShows();
+    if (!mounted) return;
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (_) => SimpleDialog(
+        title: const Text('选择节目'),
+        children: shows
+            .map((s) => SimpleDialogOption(
+                  onPressed: () => Get.back(result: s.id),
+                  child: Text(s.title),
+                ))
+            .toList(),
+      ),
+    );
+    if (selected == null) return;
+    setState(() {
+      _rule = _rule.copyWith(
+          dailyShowPlan: [..._rule.dailyShowPlan, ShowPlan(showId: selected, episodeCount: 1)]);
+    });
+  }
+
+  String _showTitle(String showId) {
+    final s = _loadedShows.where((e) => e.id == showId).firstOrNull;
+    return s?.title ?? showId;
   }
 
   @override
@@ -48,6 +85,32 @@ class _RuleSetEditorState extends State<RuleSetEditor> {
             keyboardType: TextInputType.number,
             onChanged: (v) =>
                 _rule = _rule.copyWith(dailyLimitMinutes: int.tryParse(v) ?? 0),
+          ),
+          const SizedBox(height: 16),
+          // 节目计划编辑区
+          const Text('今日节目',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+          ..._rule.dailyShowPlan.asMap().entries.map((e) {
+            final i = e.key;
+            final p = e.value;
+            return ShowPlanCard(
+              plan: p,
+              showTitle: _showTitle(p.showId),
+              onChanged: (np) => setState(() {
+                final list = [..._rule.dailyShowPlan];
+                list[i] = np;
+                _rule = _rule.copyWith(dailyShowPlan: list);
+              }),
+              onRemove: () => setState(() {
+                final list = [..._rule.dailyShowPlan]..removeAt(i);
+                _rule = _rule.copyWith(dailyShowPlan: list);
+              }),
+            );
+          }),
+          TextButton.icon(
+            icon: const Icon(Icons.add),
+            label: const Text('添加节目'),
+            onPressed: _addShowPlan,
           ),
           const SizedBox(height: 16),
           // 广告规则（4 个）

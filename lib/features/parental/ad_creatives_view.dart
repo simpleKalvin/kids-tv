@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:get/get.dart';
 
 import '../../data/models/ad_creative.dart';
+import '../../shared/widgets/empty_state.dart';
 import 'parental_controller.dart';
 import 'widgets/delete_confirm_dialog.dart';
 
@@ -19,7 +21,13 @@ class AdCreativesView extends StatelessWidget {
         child: const Icon(Icons.add),
       ),
       body: Obx(() => controller.creatives.isEmpty
-          ? const Center(child: Text('暂无素材，点 + 添加'))
+          ? EmptyState(
+              icon: Icons.movie_outlined,
+              title: '暂无素材',
+              subtitle: '点右下角 + 添加广告素材',
+              actionLabel: '添加',
+              onAction: () => _showEditor(context, controller),
+            )
           : ListView.builder(
               itemCount: controller.creatives.length,
               itemBuilder: (_, i) {
@@ -42,7 +50,10 @@ class AdCreativesView extends StatelessWidget {
                     ],
                   ),
                   onTap: () => _showEditor(context, controller, existing: c),
-                );
+                )
+                    .animate()
+                    .fadeIn(duration: 200.ms)
+                    .slideY(begin: 0.1);
               },
             )),
     );
