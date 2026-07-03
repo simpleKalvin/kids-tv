@@ -6,14 +6,10 @@ import 'widgets/pin_pad.dart';
 
 import 'ad_creatives_view.dart';
 import 'ad_collections_view.dart';
-// import 'schedule_rules_view.dart'; // Task 7/8: 点亮此处入口卡片
-// import 'holiday_templates_view.dart'; // Task 8: 点亮此处入口卡片
+import 'schedule_rules_view.dart';
+import 'holiday_templates_view.dart';
 
 /// 家长区视图：未解锁显示 PIN 键盘，解锁后显示 4 个管理入口卡片。
-///
-/// Task 4 只交付 PIN 门 + 主页骨架。`_managementGrid` 的 4 个入口卡片
-/// （广告素材 / 广告集合 / 排播规则 / 假期模板）由 Task 6/7/8 逐步点亮：
-/// 建好一个管理视图即解注释对应 import + 入口卡片（见 TODO 注释）。
 class ParentalView extends StatelessWidget {
   const ParentalView({super.key});
 
@@ -63,30 +59,14 @@ class ParentalView extends StatelessWidget {
         crossAxisCount: 2,
         childAspectRatio: 1.4,
         children: [
-          // TODO Task 7/8: 点亮此处入口卡片
-          // 建好对应管理视图后，解注释上方 import 与下方入口卡片。
           _entryCard(context, icon: Icons.movie, label: '广告素材', target: const AdCreativesView()),
           _entryCard(context, icon: Icons.folder, label: '广告集合', target: const AdCollectionsView()),
-          // _entryCard(context, icon: Icons.schedule, label: '排播规则', target: const ScheduleRulesView()),
-          // _entryCard(context, icon: Icons.event, label: '假期模板', target: const HolidayTemplatesView()),
-          _placeholderCard(context),
+          _entryCard(context, icon: Icons.schedule, label: '排播规则', target: const ScheduleRulesView()),
+          _entryCard(context, icon: Icons.event, label: '假期模板', target: const HolidayTemplatesView()),
         ],
       );
 
-  /// 占位卡片：Task 6/7/8 建好管理视图后删除。
-  Widget _placeholderCard(BuildContext context) => const Card(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.construction, size: 48),
-            SizedBox(height: 8),
-            Text('管理页建设中（Task 6/7/8）',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-          ],
-        ),
-      );
-
-  /// 管理入口卡片：被上方 4 行注释引用，Task 7/8 解注释后即生效。
+  /// 管理入口卡片：点击进入对应管理视图。
   Widget _entryCard(
     BuildContext context, {
     required IconData icon,
