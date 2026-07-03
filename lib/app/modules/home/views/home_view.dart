@@ -10,7 +10,17 @@ class HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(HomeController());
     return Scaffold(
-      appBar: AppBar(title: const Text('Kids TV')),
+      appBar: AppBar(
+        title: const Text('Kids TV'),
+        // 验收用：进入今日播放页
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.play_circle_fill),
+            tooltip: '今日播放',
+            onPressed: () => Get.toNamed('/playback'),
+          ),
+        ],
+      ),
       body: Obx(() {
         if (controller.videos.isEmpty) {
           return const Center(child: Text('暂无内容'));

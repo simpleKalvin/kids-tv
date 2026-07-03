@@ -1,0 +1,28 @@
+{
+  "shows": [
+    {
+      "id": "show_babybus",
+      "title": "奇妙儿歌",
+      "cover": "assets/images/placeholder.png",
+      "ageRange": "2-4",
+      "attributes": { "skippableIntro": true, "adsEnabled": false },
+      "episodes": [
+        { "id": "ep_babybus_1", "showId": "show_babybus", "index": 1, "title": "第一集：小星星", "assetPath": "assets/videos/sample.mp4", "durationSeconds": 10 },
+        { "id": "ep_babybus_2", "showId": "show_babybus", "index": 2, "title": "第二集：两只老虎", "assetPath": "assets/videos/sample.mp4", "durationSeconds": 10 },
+        { "id": "ep_babybus_3", "showId": "show_babybus", "index": 3, "title": "第三集：找朋友", "assetPath": "assets/videos/sample.mp4", "durationSeconds": 10 }
+      ]
+    },
+    {
+      "id": "show_english",
+      "title": "英语启蒙",
+      "cover": "assets/images/placeholder.png",
+      "ageRange": "3-6",
+      "attributes": { "skippableIntro": true, "adsEnabled": false },
+      "episodes": [
+        { "id": "ep_english_1", "showId": "show_english", "index": 1, "title": "ABC 字母歌", "assetPath": "assets/videos/sample.mp4", "durationSeconds": 10 },
+        { "id": "ep_english_2", "showId": "show_english", "index": 2, "title": "数字 123", "assetPath": "assets/videos/sample.mp4", "durationSeconds": 10 },
+        { "id": "ep_english_3", "showId": "show_english", "index": 3, "title": "颜色 Colors", "assetPath": "assets/videos/sample.mp4", "durationSeconds": 10 }
+      ]
+    }
+  ]
+}
