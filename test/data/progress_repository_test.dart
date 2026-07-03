@@ -26,7 +26,7 @@ void main() {
 
   group('ProgressRepository', () {
     test('save 后 get 返回该进度', () async {
-      final repo = ProgressRepository(box);
+      final repo = GetStorageProgressRepository(box);
       final p = WatchProgress(episodeId: 'ep1', positionSeconds: 30, updatedAt: DateTime(2026, 7, 3));
       await repo.save(p);
       final got = repo.get('ep1');
@@ -35,19 +35,19 @@ void main() {
     });
 
     test('无记录返回 null', () {
-      expect(ProgressRepository(box).get('nope'), isNull);
+      expect(GetStorageProgressRepository(box).get('nope'), isNull);
     });
 
     test('clear 后 get 返回 null', () async {
-      final repo = ProgressRepository(box);
-      await repo.save(WatchProgress(episodeId: 'ep1', positionSeconds: 5));
+      final repo = GetStorageProgressRepository(box);
+      await repo.save(const WatchProgress(episodeId: 'ep1', positionSeconds: 5));
       await repo.clear('ep1');
       expect(repo.get('ep1'), isNull);
     });
 
     test('重启模拟（新实例）数据持久', () async {
-      await ProgressRepository(box).save(const WatchProgress(episodeId: 'ep1', positionSeconds: 99));
-      expect(ProgressRepository(box).get('ep1')?.positionSeconds, 99);
+      await GetStorageProgressRepository(box).save(const WatchProgress(episodeId: 'ep1', positionSeconds: 99));
+      expect(GetStorageProgressRepository(box).get('ep1')?.positionSeconds, 99);
     });
   });
 }

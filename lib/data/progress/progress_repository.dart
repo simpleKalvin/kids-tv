@@ -4,30 +4,33 @@ import 'package:get_storage/get_storage.dart';
 
 import '../models/watch_progress.dart';
 
-/// 观看进度仓储：用 GetStorage 持久化每集进度。
-///
-/// 构造接收 GetStorage 实例便于测试注入（生产用 `kids_tv` 容器）。
-class ProgressRepository {
-  ProgressRepository(this.box);
+/// 观看进度仓储接口。
+abstract class ProgressRepository {
+  WatchProgress? get(String episodeId);
+  Future<void> save(WatchProgress p);
+  Future<void> clear(String episodeId);
+}
+
+/// GetStorage 实现（生产用 `kids_tv` 容器）。
+class GetStorageProgressRepository implements ProgressRepository {
+  GetStorageProgressRepository(this.box);
 
   final GetStorage box;
 
   static const String _prefix = 'progress_';
 
-  /// 取某集进度；无记录返回 null。
+  @override
   WatchProgress? get(String episodeId) {
     final raw = box.read<String>('$_prefix$episodeId');
     if (raw == null) return null;
     return WatchProgress.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
-  /// 保存进度。
+  @override
   Future<void> save(WatchProgress p) async {
     await box.write('$_prefix${p.episodeId}', jsonEncode(p.toJson()));
   }
 
-  /// 清除某集进度。
-  Future<void> clear(String episodeId) async {
-    await box.remove('$_prefix$episodeId');
-  }
+  @override
+  Future<void> clear(String episodeId) async => box.remove('$_prefix$episodeId');
 }
