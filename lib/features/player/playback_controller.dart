@@ -48,6 +48,10 @@ class PlaybackController extends GetxController {
   StreamSubscription<Duration>? _positionSub;
   Duration _currentDuration = Duration.zero;
 
+  /// 跨集已播秒数累计（不含当前集进行中的部分）。
+  /// 正片播完时累加当前集时长，使 todayWatchedSeconds 跨集递增而非被覆盖。
+  int _accumulatedSeconds = 0;
+
   /// 已触发 midroll 的集 id。用 id 而非 bool：被插播广告后正片会重新入队续播，
   /// 比较 id 可确保同一集只触发一次，而下一集（不同 id）仍可触发。
   /// （修复：原 brief 中正片在 _playNext 里已 dequeue，midroll 插广告后正片丢失。）
@@ -91,6 +95,7 @@ class PlaybackController extends GetxController {
     currentEpisodeIndex.value = 0;
     phase.value = PlaybackPhase.preroll;
     _midrollFiredEpisodeId = null;
+    _accumulatedSeconds = 0;
 
     // 监听播放完成（先取消上次的订阅，防止重复调用 startDay 时重复触发）
     _completedSub?.cancel();
@@ -154,6 +159,8 @@ class PlaybackController extends GetxController {
 
     // 正片播完：记进度、可能进集间
     if (last.kind == SegmentKind.episode) {
+      // 把当前集已播秒数并入跨集累计（在推进下一集之前累加，使下一集累加在基础上）。
+      _accumulatedSeconds += player.position.inSeconds;
       progressRepository.save(_mkProgress(last.episodeId!, completed: true));
       await _enqueueInterroll();
       // 集间可能已进入片尾并起播了 endScreen；避免再次 _playNext 造成重入。
@@ -174,6 +181,8 @@ class PlaybackController extends GetxController {
   /// 集间：塞下一集广告 + 下一集正片；无下一集则进片尾。
   Future<void> _enqueueInterroll() async {
     if (currentEpisodeIndex.value >= _episodes.length - 1) {
+      // 最后一集播完：先标记 allCompleted（spec 状态机的一帧过渡），再进片尾。
+      phase.value = PlaybackPhase.allCompleted;
       await _enterPostroll();
       return;
     }
@@ -194,8 +203,8 @@ class PlaybackController extends GetxController {
     }
   }
 
-  /// 进度回调：统计正片时长 + 检查 midroll。
-  void _onPosition(Duration pos) {
+  /// 进度回调：统计正片时长 + 检查 midroll + 检查每日上限。
+  Future<void> _onPosition(Duration pos) async {
     _currentDuration = pos;
     final epId = current.value?.episodeId;
     if (phase.value == PlaybackPhase.inEpisode &&
@@ -216,11 +225,17 @@ class PlaybackController extends GetxController {
         return;
       }
     }
-    // 正片时长累计（广告不计入）
+    // 正片时长累计（广告不计入）：跨集累加，而非被当前集位置覆盖。
     if (current.value?.kind == SegmentKind.episode && epId != null) {
-      todayWatchedSeconds.value = pos.inSeconds;
+      todayWatchedSeconds.value = _accumulatedSeconds + pos.inSeconds;
       // 实时存进度
       progressRepository.save(_mkProgress(epId, positionSeconds: pos.inSeconds));
+      // 每日总时长上限：达上限即进片尾，无论剩余集数。
+      final limit = _rule?.dailyLimitMinutes ?? 0;
+      if (limit > 0 && todayWatchedSeconds.value >= limit * 60) {
+        await _enterPostroll();
+        return;
+      }
     }
   }
 

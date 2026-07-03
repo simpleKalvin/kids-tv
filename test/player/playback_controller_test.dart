@@ -175,6 +175,44 @@ void main() {
       expect(player.seeks, isNotEmpty);
     });
   });
+
+  group('Phase 3 backlog 修复', () {
+    // 回归：todayWatchedSeconds 必须跨集累计，而非被当前集位置覆盖。
+    test('播完两集后 todayWatchedSeconds 大于单集时长', () async {
+      final (controller, player) = buildController();
+      const rule = ScheduleRuleSet(dateType: DateType.weekday);
+      await controller.startDay(rule, buildEpisodes());
+      // ep1
+      expect(controller.current.value?.episodeId, 'ep1');
+      // ep1 推进到 7s
+      player.emitPosition(const Duration(seconds: 7));
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.todayWatchedSeconds.value, 7);
+      // ep1 播完 → ep2（无集间广告）
+      player.emitCompleted();
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.current.value?.episodeId, 'ep2');
+      // ep2 推进到 7s
+      player.emitPosition(const Duration(seconds: 7));
+      await Future<void>.delayed(Duration.zero);
+      // 累计：ep1 的 7s + ep2 的 7s = 14s（大于单集 7s，证明跨集累计而非覆盖）
+      expect(controller.todayWatchedSeconds.value, greaterThan(7));
+      expect(controller.todayWatchedSeconds.value, 14);
+    });
+
+    // 回归：dailyLimitMinutes 达上限必须进 postroll，无论剩余集数。
+    test('dailyLimitMinutes 达上限进 postroll', () async {
+      final (controller, player) = buildController();
+      const rule = ScheduleRuleSet(dateType: DateType.weekday, dailyLimitMinutes: 1);
+      await controller.startDay(rule, buildEpisodes());
+      expect(controller.current.value?.episodeId, 'ep1');
+      // 推进到 60s = dailyLimit 1 分钟上限
+      player.emitPosition(const Duration(seconds: 60));
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.todayWatchedSeconds.value, 60);
+      expect(controller.phase.value, PlaybackPhase.postroll);
+    });
+  });
 }
 
 /// 不落盘的进度仓储（测试用，避免 GetStorage 初始化）。
