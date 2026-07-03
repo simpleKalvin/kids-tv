@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:kids_tv/data/ad/ad_break_planner.dart';
 import 'package:kids_tv/data/ad/ad_repository.dart';
 import 'package:kids_tv/data/ad/end_screen_resolver.dart';
+import 'package:kids_tv/data/content/content_repository.dart';
 import 'package:kids_tv/data/models/ad_break_type.dart';
 import 'package:kids_tv/data/models/ad_collection.dart';
 import 'package:kids_tv/data/models/ad_creative.dart';
@@ -10,12 +12,14 @@ import 'package:kids_tv/data/models/episode.dart';
 import 'package:kids_tv/data/models/media_segment.dart';
 import 'package:kids_tv/data/models/playback_context.dart';
 import 'package:kids_tv/data/models/schedule_rule_set.dart';
+import 'package:kids_tv/data/models/show_plan.dart';
 import 'package:kids_tv/data/models/watch_progress.dart';
 import 'package:kids_tv/data/progress/progress_repository.dart';
 import 'package:kids_tv/features/player/media_player.dart';
 import 'package:kids_tv/features/player/playback_controller.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   /// 构造测试用 controller：fake player + 内存广告仓储 + preroll/interroll 规则。
   (PlaybackController, FakePlayer) buildController({
     Map<AdBreakType, AdBreakRule> adRules = const {},
@@ -211,6 +215,60 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(controller.todayWatchedSeconds.value, 60);
       expect(controller.phase.value, PlaybackPhase.postroll);
+    });
+  });
+
+  group('dailyShowPlan 集列表组装', () {
+    setUp(() {
+      // collectEpisodesForRule 内部 Get.find<ContentRepository>；注册真实仓储（从 assets 读）。
+      Get.put<ContentRepository>(ContentRepository());
+    });
+    tearDown(() => Get.reset());
+
+    // 回归：dailyShowPlan 非空时必须按计划收集，而非回退 babybus。
+    // 修复前 _bootstrapToday 硬编码 show_babybus × 2，编辑器保存的 plan 不生效。
+    test('dailyShowPlan 非空 → 按 plan 收集集列表（非 babybus 回退）', () async {
+      final (controller, _) = buildController();
+      const rule = ScheduleRuleSet(
+        dateType: DateType.weekday,
+        dailyShowPlan: [ShowPlan(showId: 'show_english', episodeCount: 1)],
+      );
+      final episodes = await controller.collectEpisodesForRule(rule);
+
+      expect(episodes, isNotEmpty);
+      // 全部来自 show_english，无一集来自 babybus（证明编辑器 plan 生效）
+      expect(episodes.every((e) => e.showId == 'show_english'), true);
+      expect(episodes.any((e) => e.showId == 'show_babybus'), false);
+      expect(episodes.length, 1);
+      expect(episodes.first.id, 'ep_english_1');
+    });
+
+    // 回归：dailyShowPlan 为空时回退到默认 babybus × 2（保留未配置规则的旧行为）。
+    test('dailyShowPlan 空 → 回退 babybus × 2', () async {
+      final (controller, _) = buildController();
+      const rule = ScheduleRuleSet(dateType: DateType.weekday);
+      final episodes = await controller.collectEpisodesForRule(rule);
+
+      expect(episodes.length, 2);
+      expect(episodes.every((e) => e.showId == 'show_babybus'), true);
+    });
+
+    // 多计划展平：两个 plan 的集应按顺序拼成一个列表。
+    test('多个 plan 按顺序展平为一个列表', () async {
+      final (controller, _) = buildController();
+      const rule = ScheduleRuleSet(
+        dateType: DateType.weekday,
+        dailyShowPlan: [
+          ShowPlan(showId: 'show_english', episodeCount: 2),
+          ShowPlan(showId: 'show_babybus', episodeCount: 1),
+        ],
+      );
+      final episodes = await controller.collectEpisodesForRule(rule);
+
+      expect(episodes.length, 3);
+      expect(episodes[0].showId, 'show_english');
+      expect(episodes[1].showId, 'show_english');
+      expect(episodes[2].showId, 'show_babybus');
     });
   });
 }
