@@ -86,6 +86,9 @@ class KidsTvApp extends StatelessWidget {
           binding: BindingsBuilder(() {
             // 同一 kids_tv 容器：PIN 服务永久常驻，controller 懒加载。
             final box = GetStorage(AppConstants.storageBox);
+            if (!Get.isRegistered<ContentRepository>()) {
+              Get.put(ContentRepository());
+            }
             Get.put(ParentalService(box), permanent: true);
             Get.lazyPut<ParentalController>(() => ParentalController(
                   parentalService: Get.find(),
