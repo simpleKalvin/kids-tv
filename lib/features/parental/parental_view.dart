@@ -4,10 +4,10 @@ import 'package:get/get.dart';
 import 'parental_controller.dart';
 import 'widgets/pin_pad.dart';
 
-// import 'ad_creatives_view.dart'; // Task 6/7/8: 点亮此处入口卡片
-// import 'ad_collections_view.dart'; // Task 6/7/8: 点亮此处入口卡片
-// import 'schedule_rules_view.dart'; // Task 6/7/8: 点亮此处入口卡片
-// import 'holiday_templates_view.dart'; // Task 6/7/8: 点亮此处入口卡片
+import 'ad_creatives_view.dart';
+// import 'ad_collections_view.dart'; // Task 7/8: 点亮此处入口卡片
+// import 'schedule_rules_view.dart'; // Task 7/8: 点亮此处入口卡片
+// import 'holiday_templates_view.dart'; // Task 8: 点亮此处入口卡片
 
 /// 家长区视图：未解锁显示 PIN 键盘，解锁后显示 4 个管理入口卡片。
 ///
@@ -63,9 +63,9 @@ class ParentalView extends StatelessWidget {
         crossAxisCount: 2,
         childAspectRatio: 1.4,
         children: [
-          // TODO Task 6/7/8: 点亮此处入口卡片
+          // TODO Task 7/8: 点亮此处入口卡片
           // 建好对应管理视图后，解注释上方 import 与下方入口卡片。
-          // _entryCard(context, icon: Icons.movie, label: '广告素材', target: const AdCreativesView()),
+          _entryCard(context, icon: Icons.movie, label: '广告素材', target: const AdCreativesView()),
           // _entryCard(context, icon: Icons.folder, label: '广告集合', target: const AdCollectionsView()),
           // _entryCard(context, icon: Icons.schedule, label: '排播规则', target: const ScheduleRulesView()),
           // _entryCard(context, icon: Icons.event, label: '假期模板', target: const HolidayTemplatesView()),
@@ -86,8 +86,7 @@ class ParentalView extends StatelessWidget {
         ),
       );
 
-  /// 管理入口卡片：被上方 4 行注释引用，Task 6/7/8 解注释后即生效。
-  // ignore: unused_element
+  /// 管理入口卡片：被上方 4 行注释引用，Task 7/8 解注释后即生效。
   Widget _entryCard(
     BuildContext context, {
     required IconData icon,
