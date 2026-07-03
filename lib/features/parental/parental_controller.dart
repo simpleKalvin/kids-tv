@@ -174,4 +174,18 @@ class ParentalController extends GetxController {
     );
     await scheduleRepository.saveConfig(scheduleConfig.value);
   }
+
+  /// 按 type 替换假期模板（用于微调日期）。
+  ///
+  /// 比 [updateTemplateDates] 更通用：可同时改 start/end/dates，annualRange 与
+  /// fixedDates 的日期微调 UI 都用它。
+  Future<void> updateTemplate(HolidayTemplate updated) async {
+    final cfg = scheduleConfig.value;
+    final templates =
+        cfg.holidayTemplates.templates.map((t) => t.type == updated.type ? updated : t).toList();
+    scheduleConfig.value = cfg.copyWith(
+      holidayTemplates: cfg.holidayTemplates.copyWith(templates: templates),
+    );
+    await scheduleRepository.saveConfig(scheduleConfig.value);
+  }
 }
