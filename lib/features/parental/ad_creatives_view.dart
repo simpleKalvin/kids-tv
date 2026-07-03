@@ -73,11 +73,13 @@ class AdCreativesView extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               if (formKey.currentState?.validate() ?? false) {
-                Get.back(result: AdCreative(
-                  id: existing?.id ?? 'ad_${DateTime.now().millisecondsSinceEpoch}',
-                  title: titleCtrl.text,
-                  assetPath: assetCtrl.text,
-                ));
+                Get.back(result: existing != null
+                    ? existing.copyWith(title: titleCtrl.text, assetPath: assetCtrl.text)
+                    : AdCreative(
+                        id: 'ad_${DateTime.now().millisecondsSinceEpoch}',
+                        title: titleCtrl.text,
+                        assetPath: assetCtrl.text,
+                      ));
               }
             },
             child: const Text('保存'),
