@@ -11,4 +11,6 @@ class AppColors {
   static const Color surface = Colors.white;
   static const Color textPrimary = Color(0xFF37474F);
   static const Color textSecondary = Color(0xFF78909C);
+  static const Color success = Color(0xFF66BB6A); // 成功（绿）
+  static const Color warning = Color(0xFFFFA726); // 警告（橙）
 }
