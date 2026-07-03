@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:get/get.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
@@ -21,7 +22,19 @@ class PlaybackView extends StatelessWidget {
       body: SafeArea(
         child: Stack(
           children: [
-            Center(child: Video(controller: VideoController(player.kitPlayer))),
+            // 片段切换淡入：以 current 的 assetPath 为 key，
+            // 切换片段时整个 Video 区域淡入，过渡更自然。
+            Obx(() {
+              final key = controller.current.value?.assetPath;
+              return KeyedSubtree(
+                key: ValueKey(key),
+                child: Center(
+                  child: Video(controller: VideoController(player.kitPlayer)),
+                ),
+              )
+                  .animate(key: ValueKey(key))
+                  .fadeIn(duration: 300.ms);
+            }),
             // 关闭按钮
             Positioned(
               top: 16,
