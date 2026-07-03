@@ -81,11 +81,11 @@ void main() {
 
   group('PlaybackContext', () {
     test('往返一致', () {
-      final ctx = PlaybackContext(
+      const ctx = PlaybackContext(
         currentEpisodeId: 'ep_1',
         episodeIndex: 0,
         plannedEpisodeCount: 3,
-        positionInEpisode: const Duration(minutes: 5),
+        positionInEpisode: Duration(minutes: 5),
         progressFraction: 0.5,
         phase: PlaybackPhase.inEpisode,
       );
