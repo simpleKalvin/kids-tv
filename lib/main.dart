@@ -15,9 +15,12 @@ import 'data/ad/get_storage_ad_repository.dart';
 import 'data/content/content_repository.dart';
 import 'data/progress/progress_repository.dart';
 import 'data/schedule/schedule_repository.dart';
+import 'features/parental/parental_controller.dart';
+import 'features/parental/parental_view.dart';
 import 'features/player/media_player.dart';
 import 'features/player/playback_controller.dart';
 import 'features/player/playback_view.dart';
+import 'shared/services/parental_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -74,6 +77,20 @@ class KidsTvApp extends StatelessWidget {
                   endScreenResolver: EndScreenResolver(
                       adRepository: Get.find<GetStorageAdRepository>()),
                   progressRepository: Get.find<ProgressRepository>(),
+                ));
+          }),
+        ),
+        GetPage(
+          name: '/parental',
+          page: () => const ParentalView(),
+          binding: BindingsBuilder(() {
+            // 同一 kids_tv 容器：PIN 服务永久常驻，controller 懒加载。
+            final box = GetStorage(AppConstants.storageBox);
+            Get.put(ParentalService(box), permanent: true);
+            Get.lazyPut<ParentalController>(() => ParentalController(
+                  parentalService: Get.find(),
+                  adRepository: GetStorageAdRepository(box),
+                  scheduleRepository: ScheduleRepository(box),
                 ));
           }),
         ),
