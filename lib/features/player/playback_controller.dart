@@ -59,7 +59,9 @@ class PlaybackController extends GetxController {
     phase.value = PlaybackPhase.preroll;
     _midrollFiredEpisodeId = null;
 
-    // 监听播放完成
+    // 监听播放完成（先取消上次的订阅，防止重复调用 startDay 时重复触发）
+    _completedSub?.cancel();
+    _positionSub?.cancel();
     _completedSub = player.completedStream.listen((_) => _handleSegmentEnd());
     _positionSub = player.positionStream.listen((p) => _onPosition(p));
 
@@ -98,7 +100,11 @@ class PlaybackController extends GetxController {
           await player.play();
         }
       case SegmentKind.ad:
-        if (phase.value != PlaybackPhase.inEpisode) phase.value = PlaybackPhase.preroll;
+        // 保留当前阶段：片头广告阶段保持 preroll；集间广告阶段保持 betweenEpisodes
+        if (phase.value != PlaybackPhase.inEpisode &&
+            phase.value != PlaybackPhase.betweenEpisodes) {
+          phase.value = PlaybackPhase.preroll;
+        }
         await player.open(seg.assetPath);
         await player.play();
       case SegmentKind.endScreen:

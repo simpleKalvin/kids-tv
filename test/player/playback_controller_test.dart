@@ -100,6 +100,8 @@ void main() {
       player.emitCompleted();
       await Future<void>.delayed(Duration.zero);
       expect(controller.current.value?.kind, SegmentKind.ad);
+      // 集间广告阶段必须保持 betweenEpisodes（不被 clobber 成 preroll）
+      expect(controller.phase.value, PlaybackPhase.betweenEpisodes);
       // 广告播完 → ep2
       player.emitCompleted();
       await Future<void>.delayed(Duration.zero);
@@ -155,6 +157,9 @@ void main() {
       await controller.startDay(rule, buildEpisodes());
       // 正片 ep1
       expect(controller.current.value?.episodeId, 'ep1');
+      // 先推进到一个较早位置，使进度被持久化（供续播 seek 恢复）
+      player.emitPosition(const Duration(seconds: 3));
+      await Future<void>.delayed(Duration.zero);
       // 推进进度到 50% 触发 midroll（fake player duration=10s）
       player.emitPosition(const Duration(seconds: 5));
       await Future<void>.delayed(Duration.zero);
@@ -166,6 +171,8 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(controller.current.value?.kind, SegmentKind.episode);
       expect(controller.current.value?.episodeId, 'ep1');
+      // 续播必须 seek 到已存进度（修复点：证明 seek-resume，而非仅片段恢复）
+      expect(player.seeks, isNotEmpty);
     });
   });
 }

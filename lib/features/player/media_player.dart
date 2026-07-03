@@ -91,6 +91,7 @@ class FakePlayer implements MediaPlayer {
   String? currentAsset;
   bool _playing = false;
   Duration _position = Duration.zero;
+  final List<Duration> seeks = [];
 
   /// 测试驱动：模拟进度推进。
   void emitPosition(Duration p) {
@@ -113,7 +114,10 @@ class FakePlayer implements MediaPlayer {
   @override
   Future<void> pause() async => _playing = false;
   @override
-  Future<void> seek(Duration position) async => _position = position;
+  Future<void> seek(Duration position) async {
+    seeks.add(position);
+    _position = position;
+  }
 
   @override
   Stream<Duration> get positionStream => _posCtrl.stream;
