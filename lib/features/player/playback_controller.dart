@@ -5,12 +5,15 @@ import 'package:get/get.dart';
 
 import '../../data/ad/ad_break_planner.dart';
 import '../../data/ad/end_screen_resolver.dart';
+import '../../data/content/content_repository.dart';
 import '../../data/models/episode.dart';
 import '../../data/models/media_segment.dart';
 import '../../data/models/playback_context.dart';
 import '../../data/models/schedule_rule_set.dart';
 import '../../data/models/watch_progress.dart';
 import '../../data/progress/progress_repository.dart';
+import '../../data/schedule/date_type_classifier.dart';
+import '../../data/schedule/schedule_repository.dart';
 import 'media_player.dart';
 
 /// 播放编排控制器：用待播队列 + 播放完成回调驱动状态机。
@@ -49,6 +52,36 @@ class PlaybackController extends GetxController {
   /// 比较 id 可确保同一集只触发一次，而下一集（不同 id）仍可触发。
   /// （修复：原 brief 中正片在 _playNext 里已 dequeue，midroll 插广告后正片丢失。）
   String? _midrollFiredEpisodeId;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // 验收用：路由进入后自动组装今日播放并启动。
+    // 此时 binding 已注册 ContentRepository/ScheduleRepository 等工厂，
+    // _bootstrapToday 内的 Get.find 可正常解析。
+    _bootstrapToday();
+  }
+
+  /// 验收用：自动组装今日规则集 + 集列表并启动。
+  Future<void> _bootstrapToday() async {
+    final contentRepo = Get.find<ContentRepository>();
+    final scheduleRepo = Get.find<ScheduleRepository>();
+    // 简化：用今日 DateType 规则（若无则空规则集）+ babybus 前 2 集
+    final config = scheduleRepo.getConfig();
+    final classifier = DefaultDateTypeClassifier(
+      customRanges: config.customRanges,
+      holidayTemplates: config.holidayTemplates,
+    );
+    final type = classifier.classify(DateTime.now());
+    final rule = config.ruleSets[type] ?? ScheduleRuleSet(dateType: type);
+    final episodes = await contentRepo.collectForPlan(
+      showId: 'show_babybus',
+      episodeCount: 2,
+    );
+    if (episodes.isNotEmpty) {
+      await startDay(rule, episodes);
+    }
+  }
 
   /// 启动今日播放。
   Future<void> startDay(ScheduleRuleSet rule, List<Episode> episodes) async {
