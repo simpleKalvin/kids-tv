@@ -12,12 +12,17 @@ class HomeView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Kids TV'),
-        // 验收用：进入今日播放页
+        // 验收用：进入今日播放页 + 家长区入口
         actions: [
           IconButton(
             icon: const Icon(Icons.play_circle_fill),
             tooltip: '今日播放',
             onPressed: () => Get.toNamed('/playback'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: '家长区',
+            onPressed: () => Get.toNamed('/parental'),
           ),
         ],
       ),
